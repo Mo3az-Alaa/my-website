@@ -8,6 +8,8 @@ export type ServerStatus = {
   /** Text for F8 console, e.g. "connect cfx.re/join/abc123" */
   connectCommand: string | null;
   source: "cfx" | "direct" | "mock" | "none";
+  /** Why the server is shown offline (upstream error, for diagnostics). */
+  reason?: string;
   updatedAt: string;
 };
 

@@ -4,7 +4,14 @@ import { cached, fetchWithTimeout } from "./cache";
 import { env } from "./env";
 import type { ServerStatus } from "./types";
 
-const UA = "Mozilla/5.0 (compatible; KayanStatus/1.0)";
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+
+/** Official Cfx.re server-list endpoints (the second is the newer host behind the same API). */
+const CFX_ENDPOINTS = [
+  "https://servers-frontend.fivem.net/api/servers/single/",
+  "https://frontend.cfx-services.net/api/servers/single/",
+];
 
 /** Strip FiveM ^0-^9 colour codes (and stray ~x~ RedM style tags). */
 export function stripColorCodes(input: string): string {
@@ -33,8 +40,9 @@ function connectInfo(): Pick<ServerStatus, "connectUrl" | "connectCommand"> {
   return { connectUrl: null, connectCommand: null };
 }
 
-function offline(source: ServerStatus["source"]): ServerStatus {
+function offline(source: ServerStatus["source"], reason?: string): ServerStatus {
   return {
+    reason,
     online: false,
     clients: 0,
     maxClients: 0,
@@ -46,24 +54,32 @@ function offline(source: ServerStatus["source"]): ServerStatus {
 }
 
 async function fromCfx(code: string): Promise<ServerStatus> {
-  const res = await fetchWithTimeout(
-    `https://servers-frontend.fivem.net/api/servers/single/${encodeURIComponent(code)}`,
-    { headers: { "User-Agent": UA, Accept: "application/json" } },
-    siteConfig.upstreamTimeoutMs,
-  );
-  if (!res.ok) throw new Error(`cfx ${res.status}`);
-  const json = await res.json();
-  const d = json?.Data;
-  if (!d) throw new Error("cfx: no Data");
-  return {
-    online: true,
-    clients: num(d.clients, Array.isArray(d.players) ? d.players.length : 0),
-    maxClients: num(d.sv_maxclients, num(d.vars?.sv_maxClients)),
-    hostname: stripColorCodes(String(d.hostname ?? d.vars?.sv_projectName ?? siteConfig.name)),
-    source: "cfx",
-    updatedAt: new Date().toISOString(),
-    ...connectInfo(),
-  };
+  const errors: string[] = [];
+  for (const base of CFX_ENDPOINTS) {
+    try {
+      const res = await fetchWithTimeout(
+        base + encodeURIComponent(code),
+        { headers: { "User-Agent": UA, Accept: "application/json" } },
+        siteConfig.upstreamTimeoutMs,
+      );
+      if (!res.ok) throw new Error(`${new URL(base).host} ${res.status}`);
+      const json = await res.json();
+      const d = json?.Data;
+      if (!d) throw new Error(`${new URL(base).host} no Data`);
+      return {
+        online: true,
+        clients: num(d.clients, Array.isArray(d.players) ? d.players.length : 0),
+        maxClients: num(d.sv_maxclients, num(d.vars?.sv_maxClients)),
+        hostname: stripColorCodes(String(d.hostname ?? d.vars?.sv_projectName ?? siteConfig.name)),
+        source: "cfx",
+        updatedAt: new Date().toISOString(),
+        ...connectInfo(),
+      };
+    } catch (err) {
+      errors.push((err as Error).name === "AbortError" ? `${new URL(base).host} timeout` : (err as Error).message);
+    }
+  }
+  throw new Error(errors.join("; "));
 }
 
 async function fromDirect(ip: string): Promise<ServerStatus> {
@@ -114,7 +130,7 @@ export async function getServerStatus(): Promise<ServerStatus> {
         return await fromCfx(code);
       } catch (err) {
         console.warn("[server-status] cfx lookup failed:", (err as Error).message);
-        if (!ip) return offline("cfx");
+        if (!ip) return offline("cfx", (err as Error).message);
       }
     }
     // CFX_CODE empty (or cfx lookup failed and SERVER_IP is set) → direct query.
@@ -122,7 +138,7 @@ export async function getServerStatus(): Promise<ServerStatus> {
       return await fromDirect(ip);
     } catch (err) {
       console.warn("[server-status] direct query failed:", (err as Error).message);
-      return offline("direct");
+      return offline("direct", (err as Error).message);
     }
   });
 }
