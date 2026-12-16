@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/*
+ * KAYAN CFW theme tokens — change the brand here.
+ * base #050507 per brief; accent / surface values are the single place to tune
+ * the site so it matches kayancfw.com exactly.
+ */
+@theme {
+  --color-void: #050507;
+  --color-surface: #0b0b10;
+  --color-surface-2: #12121a;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-ink: #f4f4f6;
+  --color-muted: #9a9aab;
+  --color-faint: #5d5d6e;
+
+  --color-accent: #8b5cf6;
+  --color-accent-strong: #7c3aed;
+  --color-accent-soft: rgb(139 92 246 / 0.14);
+  --color-live: #ef4444;
+  --color-online: #22c55e;
+  --color-kick: #53fc18;
+
+  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-glow: 0 0 0 1px rgb(139 92 246 / 0.35), 0 8px 32px -8px rgb(139 92 246 / 0.55);
+}
+
+html {
+  background: var(--color-void);
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgb(139 92 246 / 0.16), transparent 60%),
+    var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+/* Shared UI primitives */
+@utility card {
+  @apply rounded-2xl border border-line bg-surface/80 backdrop-blur-sm;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent-strong hover:shadow-glow;
+}
+@utility btn-ghost {
+  @apply btn border border-line-strong bg-white/[0.03] text-ink hover:border-accent/60 hover:bg-accent-soft;
+}
+@utility btn-muted {
+  @apply btn border border-line bg-surface-2 text-muted hover:border-line-strong hover:text-ink;
+}
+@utility container-x {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,8 @@
+[
+  { "slug": "streamer-one", "displayName": "Streamer One" },
+  { "slug": "streamer-two", "displayName": "Streamer Two" },
+  { "slug": "streamer-three", "displayName": "Streamer Three" },
+  { "slug": "streamer-four", "displayName": "Streamer Four" },
+  { "slug": "streamer-five", "displayName": "Streamer Five" },
+  { "slug": "streamer-six", "displayName": "Streamer Six" }
+]
