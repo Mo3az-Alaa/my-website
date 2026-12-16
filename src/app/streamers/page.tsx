@@ -8,7 +8,7 @@ export default function StreamersPage() {
   return (
     <>
       <StreamersHeader />
-      <section className="container-x pb-16">
+      <section className="container-x py-10 sm:py-14">
         <StreamersView />
       </section>
     </>

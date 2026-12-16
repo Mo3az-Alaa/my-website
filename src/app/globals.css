@@ -1,29 +1,63 @@
 @import "tailwindcss";
 
 /*
- * KAYAN CFW theme tokens — taken from kayancfw.com
- * (body #050507, gold accent #FFBB58, Tajawal/Cairo, glass pills, gold-edged cards).
+ * KAYAN CFW — "Angular HUD" theme.
+ * Palette is taken from the K mark itself (orange → yellow flame + brushed silver)
+ * on the #050507 base. Shapes use chamfered corners that echo the K's diagonal cuts.
  */
 @theme {
   --color-void: #050507;
-  --color-surface: #08080c;
-  --color-surface-2: #0a0b10;
-  --color-line: rgb(255 255 255 / 0.08);
+  --color-panel: #0b0b0f;
+  --color-panel-2: #111117;
+  --color-line: rgb(255 255 255 / 0.07);
   --color-line-strong: rgb(255 255 255 / 0.14);
-  --color-ink: #ffffff;
-  --color-muted: #8e8e93;
-  --color-faint: #5d5d66;
+  --color-ink: #f5f3ef;
+  --color-muted: #9a968f;
+  --color-faint: #55534f;
 
-  --color-gold: #ffbb58;
-  --color-gold-soft: #ffe3a8;
-  --color-gold-pale: #fff1d0;
-  --color-amber: #f59e0b;
-  --color-live: #ef4444;
-  --color-online: #22c55e;
+  --color-flame: #ff8a00;
+  --color-flame-2: #ffb21a;
+  --color-sun: #ffd60a;
+  --color-steel: #c9c4ba;
+  --color-live: #ff3b3b;
+  --color-online: #3ddc84;
   --color-kick: #53fc18;
 
   --font-sans: var(--font-tajawal), var(--font-cairo), system-ui, sans-serif;
   --font-display: var(--font-chakra), var(--font-tajawal), sans-serif;
+}
+
+/* ── K-logo cursor ─────────────────────────────────────────────────────── */
+html {
+  cursor:
+    url("/cursor.png") 6 13,
+    auto;
+  cursor:
+    -webkit-image-set(url("/cursor.png") 1x, url("/cursor@2x.png") 2x) 6 13,
+    auto;
+  cursor:
+    image-set(url("/cursor.png") 1x, url("/cursor@2x.png") 2x) 6 13,
+    auto;
+}
+a,
+button,
+summary,
+label,
+[role="button"],
+[role="tab"],
+[role="switch"] {
+  cursor:
+    url("/cursor-hover.png") 6 13,
+    pointer;
+  cursor:
+    -webkit-image-set(url("/cursor-hover.png") 1x, url("/cursor-hover@2x.png") 2x) 6 13,
+    pointer;
+  cursor:
+    image-set(url("/cursor-hover.png") 1x, url("/cursor-hover@2x.png") 2x) 6 13,
+    pointer;
+}
+button:disabled {
+  cursor: not-allowed;
 }
 
 html {
@@ -33,86 +67,109 @@ html {
 }
 
 body {
-  background: var(--color-void);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  background-color: var(--color-void);
+  /* faint HUD grid */
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
 }
 
 ::selection {
-  background: var(--color-gold);
+  background: var(--color-flame);
   color: #000;
 }
 
-/* ── Shared UI primitives (mirroring kayancfw.com) ─────────────────────── */
+/* ── Primitives ────────────────────────────────────────────────────────── */
 
-/* Glass pill — nav bar, filter groups */
-@utility glass {
-  @apply border border-white/[0.08] bg-black/65 backdrop-blur-2xl;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.06);
+/* Chamfered (cut) corners — top-start and bottom-end, like the K's diagonals */
+@utility cut {
+  --c: 14px;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
 }
-/* Active pill inside a glass group */
-@utility glass-active {
-  @apply border border-white/25 bg-white/20 backdrop-blur-md;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+@utility cut-sm {
+  --c: 8px;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
 }
-/* Gold-edged section card */
-@utility card-gold {
-  @apply rounded-[2rem] border border-gold/20 bg-surface-2;
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 40px -20px rgba(255, 187, 88, 0.15);
-}
-/* Plain dark card (stats strip) */
-@utility card-dark {
-  @apply rounded-2xl border border-white/[0.14] bg-surface/90 backdrop-blur-md md:rounded-[1.75rem];
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+@utility cut-lg {
+  --c: 26px;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
 }
 
-/* Buttons — rounded-full glass with gold text (primary) or white text (secondary) */
-@utility btn {
-  @apply relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-bold whitespace-nowrap transition-all duration-300 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+/* Panel with a 1px gradient edge (works with clip-path) */
+@utility panel {
+  background:
+    linear-gradient(var(--color-panel), var(--color-panel)) padding-box,
+    linear-gradient(135deg, rgb(255 138 0 / 0.55), rgb(255 255 255 / 0.06) 35%, rgb(255 255 255 / 0.04) 65%, rgb(201 196 186 / 0.35)) border-box;
+  border: 1px solid transparent;
 }
-@utility btn-gold {
-  @apply btn border border-white/10 border-t-white/20 bg-white/[0.06] text-gold backdrop-blur-sm hover:scale-[1.02] hover:border-gold/50 hover:bg-white/[0.12];
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37), inset 0 1px 1px rgba(255, 255, 255, 0.15);
-  &:hover {
-    box-shadow: 0 0 25px rgba(255, 187, 88, 0.2);
-  }
-}
-@utility btn-solid {
-  @apply btn bg-gold text-black hover:scale-[1.02] hover:bg-gold-soft;
-  box-shadow: 0 8px 30px -6px rgba(255, 187, 88, 0.55);
-}
-@utility btn-dark {
-  @apply btn border border-white/[0.08] bg-[#1a1b22] text-white hover:border-white/20 hover:bg-[#23242c];
+@utility panel-flat {
+  @apply border border-line bg-panel;
 }
 
-/* Small chips on creator cards (Kick Live / Bio style) */
-@utility chip {
-  @apply inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-extrabold transition-all;
+/* Flame gradient fill + text */
+@utility bg-flame {
+  background-image: linear-gradient(100deg, #ff6a00 0%, #ff8a00 30%, #ffb21a 65%, #ffd60a 100%);
 }
-@utility chip-gold {
-  @apply chip border-gold/30 bg-gold/15 text-gold hover:bg-gold hover:text-black;
-  box-shadow: 0 2px 12px rgba(255, 187, 88, 0.18);
+@utility text-flame {
+  background-image: linear-gradient(100deg, #ff6a00 0%, #ff9a1a 40%, #ffd60a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-@utility chip-muted {
-  @apply chip border-white/10 bg-white/[0.05] text-neutral-300 hover:border-white/25 hover:text-white;
-}
-
-@utility container-x {
-  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
-}
-
-/* Gold gradient text used on headline accents */
-@utility text-gold-gradient {
-  background: linear-gradient(180deg, #ffd27f 0%, #ffbb58 45%, #f59e0b 100%);
+@utility text-steel {
+  background-image: linear-gradient(180deg, #ffffff 0%, #c9c4ba 60%, #8f8a82 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Huge outlined wordmark in the footer */
-@utility text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
+/* Buttons */
+@utility btn {
+  @apply cut-sm relative inline-flex h-12 items-center justify-center gap-2 px-6 text-sm font-extrabold tracking-wide whitespace-nowrap transition-all duration-200 select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-40;
+}
+@utility btn-flame {
+  @apply btn bg-flame text-black hover:brightness-110;
+  box-shadow: 0 10px 30px -10px rgb(255 138 0 / 0.7);
+}
+@utility btn-steel {
+  @apply btn border border-line-strong bg-panel-2 text-ink hover:border-steel/60 hover:bg-[#17171f];
+}
+@utility btn-ghost {
+  @apply btn bg-transparent text-muted hover:text-ink;
+}
+
+/* Kicker label: "// TEXT" */
+@utility kicker {
+  @apply inline-flex items-center gap-2 font-display text-[11px] font-bold tracking-[0.3em] text-flame-2 uppercase;
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Diagonal hazard stripes */
+@utility stripes {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 138 0 / 0.9) 0 10px, transparent 10px 20px);
+}
+
+/* Marquee */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+[dir="rtl"] .animate-marquee {
+  animation-direction: reverse;
 }
 
 @media (prefers-reduced-motion: reduce) {

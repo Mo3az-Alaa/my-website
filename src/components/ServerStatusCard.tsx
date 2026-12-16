@@ -1,13 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { useLang } from "./LanguageProvider";
 import { useServerStatus } from "./ServerStatusProvider";
 
+const SEGMENTS = 24;
+
 /**
- * Server status: Online/Offline, players/max bar, hostname (FiveM ^codes stripped),
- * Connect + Copy connect, last-updated time. Styled like kayancfw.com feature cards.
+ * HUD panel: Online/Offline, players/max (segmented meter), hostname with FiveM ^codes
+ * stripped, Connect + Copy connect, last-updated time.
  */
 export function ServerStatusCard() {
   const { t, lang } = useLang();
@@ -18,6 +19,7 @@ export function ServerStatusCard() {
   const clients = status?.clients ?? 0;
   const max = status?.maxClients ?? 0;
   const pct = max > 0 ? Math.min(100, Math.round((clients / max) * 100)) : 0;
+  const lit = online ? Math.round((pct / 100) * SEGMENTS) : 0;
 
   const updated = status?.updatedAt
     ? new Date(status.updatedAt).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", {
@@ -44,106 +46,96 @@ export function ServerStatusCard() {
   }
 
   return (
-    <section id="status" className="container-x scroll-mt-24 py-16 sm:py-20" aria-busy={loading}>
-      <div className="mb-10 text-center">
-        <h2 className="text-3xl font-black sm:text-4xl lg:text-5xl">
-          {t.status.sectionA} <span className="text-gold-gradient">{t.status.sectionB}</span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-neutral-400 sm:text-base">{t.status.sectionSub}</p>
+    <section id="status" className="panel cut-lg relative scroll-mt-24 p-5 sm:p-7" aria-busy={loading} aria-label={t.status.panel}>
+      {/* corner ticks */}
+      <span className="pointer-events-none absolute end-4 top-4 size-3 border-e-2 border-t-2 border-flame/70" />
+      <span className="pointer-events-none absolute start-4 bottom-4 size-3 border-s-2 border-b-2 border-steel/50" />
+
+      <div className="flex items-center justify-between gap-3">
+        <span className="kicker" dir="ltr">{"// "}{t.status.panel}</span>
+        <span
+          className={`cut-sm inline-flex items-center gap-2 px-3 py-1.5 font-display text-[11px] font-bold tracking-widest uppercase ${
+            loading ? "bg-white/5 text-muted" : online ? "bg-online/15 text-online" : "bg-live/15 text-live"
+          }`}
+        >
+          <span className={`size-1.5 rounded-full ${loading ? "animate-pulse bg-muted" : online ? "animate-pulse bg-online" : "bg-live"}`} />
+          {loading ? t.status.loading : online ? t.status.online : t.status.offline}
+        </span>
       </div>
 
-      <div className="card-gold mx-auto grid max-w-5xl items-center gap-8 p-5 sm:p-8 lg:grid-cols-2">
-        {/* Info */}
-        <div className="order-2 space-y-6 lg:order-1">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-2xl font-bold tracking-wide text-white sm:text-3xl" dir="ltr">
-              {t.status.title}
-            </h3>
-            <span
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold ${
-                loading
-                  ? "border-white/10 bg-white/5 text-muted"
-                  : online
-                    ? "border-online/30 bg-online/10 text-online"
-                    : "border-live/30 bg-live/10 text-live"
-              }`}
-            >
-              <span className={`size-2 rounded-full ${loading ? "animate-pulse bg-muted" : online ? "animate-pulse bg-online" : "bg-live"}`} />
-              {loading ? t.status.loading : online ? t.status.online : t.status.offline}
-            </span>
+      <p className="mt-4 truncate text-sm text-muted" dir="auto" title={status?.hostname}>
+        {status?.hostname ?? "KAYAN CFW"}
+      </p>
+
+      {/* Big counter */}
+      <div className="mt-5 flex items-end justify-between gap-4">
+        <div>
+          <div className="font-display leading-none font-bold tabular-nums" dir="ltr">
+            <span className="text-6xl text-ink sm:text-7xl">{loading ? "--" : clients}</span>
+            <span className="text-2xl text-faint"> / {loading ? "--" : max}</span>
           </div>
-
-          <p className="truncate text-sm text-neutral-400" dir="auto" title={status?.hostname}>
-            {status?.hostname ?? "KAYAN CFW"}
-          </p>
-
-          <div>
-            <div className="mb-2.5 flex items-end justify-between">
-              <span className="text-sm font-bold text-neutral-300">{t.status.players}</span>
-              <span className="text-4xl font-black tabular-nums" dir="ltr">
-                {loading ? "—" : clients}
-                <span className="text-lg font-bold text-neutral-500"> / {loading ? "—" : max}</span>
-              </span>
-            </div>
-            <div
-              className="h-3 overflow-hidden rounded-full border border-white/[0.06] bg-white/[0.04]"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={max}
-              aria-valuenow={clients}
-              aria-label={t.status.players}
-            >
-              <div
-                className={`h-full rounded-full transition-[width] duration-700 ${
-                  online ? "bg-linear-to-l from-[#ffd27f] via-gold to-amber shadow-[0_0_18px_rgba(255,187,88,0.55)]" : "bg-faint"
-                }`}
-                style={{ width: `${online ? pct : 0}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {status?.connectUrl ? (
-              <a href={status.connectUrl} className="btn-gold sm:flex-1">
-                <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
-                {t.status.connect}
-              </a>
-            ) : (
-              <button className="btn-gold sm:flex-1" disabled>{t.status.connect}</button>
-            )}
-            <button type="button" onClick={copy} disabled={!status?.connectCommand} className="btn-dark sm:flex-1">
-              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <rect x="9" y="9" width="11" height="11" rx="2" />
-                <path d="M5 15V5a2 2 0 0 1 2-2h8" />
-              </svg>
-              {copied ? t.status.copied : t.status.copy}
-            </button>
-          </div>
-
-          {status?.connectCommand && (
-            <code className="block truncate rounded-xl border border-white/[0.06] bg-black/50 px-3 py-2.5 text-center text-xs text-gold-soft" dir="ltr">
-              {status.connectCommand}
-            </code>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
-            <span>
-              {t.status.lastUpdated}: <span className="tabular-nums text-neutral-400">{updated}</span>
-            </span>
-            <span>{t.status.autoRefresh}</span>
-          </div>
-
-          {status?.source === "mock" && (
-            <p className="rounded-xl border border-dashed border-white/10 px-3 py-2 text-center text-xs text-neutral-500">{t.status.demo}</p>
-          )}
+          <div className="mt-2 text-sm font-bold text-steel">{t.status.players}</div>
         </div>
-
-        {/* Artwork */}
-        <div className="relative order-1 aspect-video overflow-hidden rounded-2xl border border-white/[0.08] lg:order-2">
-          <Image src="/banner.webp" alt="KAYAN CFW" fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
+        <div className="text-end">
+          <div className="font-display text-3xl font-bold text-flame tabular-nums" dir="ltr">{online ? pct : 0}%</div>
+          <div className="text-[11px] font-bold tracking-widest text-faint uppercase">{t.status.capacity}</div>
         </div>
       </div>
+
+      {/* Segmented meter (fills from the start side) */}
+      <div
+        className="mt-5 grid gap-[3px]"
+        style={{ gridTemplateColumns: `repeat(${SEGMENTS}, minmax(0, 1fr))` }}
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={clients}
+        aria-label={t.status.players}
+      >
+        {Array.from({ length: SEGMENTS }).map((_, i) => (
+          <span
+            key={i}
+            className={`h-4 -skew-x-[20deg] transition-colors duration-500 ${i < lit ? "bg-flame shadow-[0_0_10px_rgba(255,138,0,0.6)]" : "bg-white/[0.06]"}`}
+            style={i < lit ? { opacity: 0.55 + (0.45 * (i + 1)) / Math.max(lit, 1) } : undefined}
+          />
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        {status?.connectUrl ? (
+          <a href={status.connectUrl} className="btn-flame">
+            <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+            {t.status.connect}
+          </a>
+        ) : (
+          <button className="btn-flame" disabled>{t.status.connect}</button>
+        )}
+        <button type="button" onClick={copy} disabled={!status?.connectCommand} className="btn-steel">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <rect x="9" y="9" width="11" height="11" />
+            <path d="M5 15V5h10" />
+          </svg>
+          {copied ? t.status.copied : t.status.copy}
+        </button>
+      </div>
+
+      {status?.connectCommand && (
+        <div className="mt-3 flex items-center gap-2 border-s-2 border-flame bg-black/40 px-3 py-2.5 font-mono text-xs text-steel" dir="ltr">
+          <span className="text-flame">&gt;</span>
+          <span className="truncate">{status.connectCommand}</span>
+        </div>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-faint">
+        <span>
+          {t.status.lastUpdated}: <span className="tabular-nums text-muted">{updated}</span>
+        </span>
+        <span>{t.status.autoRefresh}</span>
+      </div>
+
+      {status?.source === "mock" && (
+        <p className="mt-3 border border-dashed border-line px-3 py-2 text-center text-xs text-faint">{t.status.demo}</p>
+      )}
     </section>
   );
 }

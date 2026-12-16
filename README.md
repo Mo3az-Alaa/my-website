@@ -80,11 +80,11 @@ All external calls are made **server-side** in API routes; the browser only ever
 
 ## 6. Customising the look
 
-The design mirrors kayancfw.com: `#050507` base, gold `#FFBB58` accent, Tajawal/Cairo fonts, glass-pill navbar, gold-edged cards and the outlined-wordmark footer.
+Its own "Angular HUD" look, deliberately distinct from kayancfw.com: `#050507` base, a flame orange→yellow gradient (`#ff8a00`→`#ffd60a`), chamfered (cut-corner) panels and buttons, a faint grid background, Chakra Petch display type with Tajawal/Cairo for Arabic, a segmented player meter and a rotated marquee strip. The mouse cursor is the KAYAN K mark (`public/cursor*.png`, with a glowing variant on links and buttons). Theme tokens and utilities live in `src/app/globals.css`.
 
 - **Colours:** the `@theme` block in `src/app/globals.css` (`--color-void`, `--color-gold`, surfaces, borders) plus the shared `glass`, `card-gold`, `btn-gold`, `btn-dark`, `chip-*` utilities.
 - **Fonts:** Tajawal + Cairo (+ Chakra Petch for Latin display text) in `src/app/layout.tsx`.
-- **Images:** `public/logo.png`, `logo.webp`, `hero.webp`, `banner.webp` and `icon-*.webp` are the official KAYAN assets from kayancfw.com.
+- **Images:** `public/logo.png`, `logo.webp` and `banner.webp` are the official KAYAN assets; `cursor.png`, `cursor@2x.png`, `cursor-hover.png` and `cursor-hover@2x.png` are generated from the logo.
 - **Links (Rules, Whitelist, socials):** `src/config/site.ts`. Social links show in the footer only when they are filled in.
 - **Text and translations:** `src/i18n/dict.ts`.
 
