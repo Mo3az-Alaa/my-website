@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Kick CDN images; plain <img> avoids remotePatterns churn */
+import { useState } from "react";
 import type { Streamer } from "@/lib/types";
 import { useLang } from "./LanguageProvider";
 import { LiveBadge } from "./LiveBadge";
@@ -10,8 +11,9 @@ function initials(name: string) {
 }
 
 function Avatar({ s, size }: { s: Streamer; size: string }) {
-  return s.avatar ? (
-    <img src={s.avatar} alt={s.displayName} loading="lazy" className={`${size} cut-sm shrink-0 bg-panel-2 object-cover`} />
+  const [broken, setBroken] = useState(false);
+  return s.avatar && !broken ? (
+    <img src={s.avatar} alt="" onError={() => setBroken(true)} loading="lazy" className={`${size} cut-sm shrink-0 bg-panel-2 object-cover`} />
   ) : (
     <div className={`${size} cut-sm grid shrink-0 place-items-center bg-panel-2 font-display text-sm font-bold text-steel`} dir="ltr">
       {initials(s.displayName)}
@@ -57,6 +59,9 @@ export function StreamerCard({ streamer: s }: { streamer: Streamer }) {
         <img
           src={s.thumbnail || s.banner || "/banner.webp"}
           alt=""
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith("/banner.webp")) e.currentTarget.src = "/banner.webp";
+          }}
           loading="lazy"
           className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
