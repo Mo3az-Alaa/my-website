@@ -23,6 +23,7 @@ type ListEntry = { slug: string; displayName?: string };
 type KickChannel = {
   broadcaster_user_id?: number;
   slug?: string;
+  banner_picture?: string;
   stream_title?: string;
   category?: { id?: number; name?: string; thumbnail?: string } | null;
   stream?: {
@@ -100,6 +101,11 @@ async function kickGet<T>(path: string, params: URLSearchParams): Promise<T[]> {
   return Array.isArray(json?.data) ? (json.data as T[]) : [];
 }
 
+/** Kick slugs are lowercase with "-" where usernames use "_" (3li_Boltx → 3li-boltx). */
+function normSlug(s: string): string {
+  return s.trim().toLowerCase().replace(/_/g, "-");
+}
+
 function chunk<T>(arr: T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
@@ -111,8 +117,8 @@ function chunk<T>(arr: T[], size: number): T[][] {
 function loadList(): ListEntry[] {
   const seen = new Set<string>();
   return (streamersList as ListEntry[])
-    .map((s) => ({ slug: String(s.slug ?? "").trim().toLowerCase(), displayName: s.displayName?.trim() }))
-    .filter((s) => s.slug && !seen.has(s.slug) && seen.add(s.slug));
+    .map((s) => ({ slug: String(s.slug ?? "").trim(), displayName: s.displayName?.trim() }))
+    .filter((s) => s.slug && !seen.has(normSlug(s.slug)) && seen.add(normSlug(s.slug)));
 }
 
 export function titleMatchesKayan(title: string | null | undefined): boolean {
@@ -127,6 +133,7 @@ function base(entry: ListEntry): Streamer {
     displayName: entry.displayName || entry.slug,
     url: `https://kick.com/${entry.slug}`,
     avatar: null,
+    banner: null,
     status: "unknown",
     title: null,
     viewers: 0,
@@ -163,16 +170,19 @@ async function fromKick(list: ListEntry[]): Promise<StreamersResponse> {
   // 1) Channels in batches of up to 50 slugs.
   const channels = (
     await Promise.all(
-      chunk(list, BATCH).map((group) => {
+      chunk(
+        [...new Set(list.flatMap((s) => [s.slug.toLowerCase(), normSlug(s.slug)]))],
+        BATCH,
+      ).map((group) => {
         const p = new URLSearchParams();
-        group.forEach((s) => p.append("slug", s.slug));
+        group.forEach((slug) => p.append("slug", slug));
         return kickGet<KickChannel>("/channels", p);
       }),
     )
   ).flat();
 
-  const bySlug = new Map(channels.filter((c) => c.slug).map((c) => [c.slug!.toLowerCase(), c]));
-  const ids = channels.map((c) => c.broadcaster_user_id).filter((x): x is number => typeof x === "number");
+  const bySlug = new Map(channels.filter((c) => c.slug).map((c) => [normSlug(c.slug!), c]));
+  const ids = [...new Set(channels.map((c) => c.broadcaster_user_id).filter((x): x is number => typeof x === "number"))];
   const liveIds = channels
     .filter((c) => c.stream?.is_live && typeof c.broadcaster_user_id === "number")
     .map((c) => c.broadcaster_user_id!);
@@ -206,7 +216,7 @@ async function fromKick(list: ListEntry[]): Promise<StreamersResponse> {
 
   const streamers = list.map((entry): Streamer => {
     const s = base(entry);
-    const ch = bySlug.get(entry.slug);
+    const ch = bySlug.get(normSlug(entry.slug));
     if (!ch) return s; // not returned by Kick → Unknown
     const uid = ch.broadcaster_user_id;
     const user = uid !== undefined ? userById.get(uid) : undefined;
@@ -214,6 +224,8 @@ async function fromKick(list: ListEntry[]): Promise<StreamersResponse> {
     const isLive = Boolean(ch.stream?.is_live);
 
     s.avatar = user?.profile_picture || live?.profile_picture || null;
+    s.banner = ch.banner_picture || null;
+    if (ch.slug) s.url = `https://kick.com/${ch.slug}`;
     if (!entry.displayName && user?.name) s.displayName = user.name;
     s.status = isLive ? "live" : "offline";
     if (isLive) {
@@ -262,7 +274,7 @@ export function kickConfigured(): boolean {
 
 export async function getStreamers(): Promise<StreamersResponse> {
   const list = loadList();
-  if (!kickConfigured()) return mock(list);
+  if (env.mock || !kickConfigured()) return mock(list);
   return cached("kick-streamers", siteConfig.cacheTtl.streamers, async () => {
     try {
       return await fromKick(list);

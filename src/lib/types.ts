@@ -18,6 +18,8 @@ export type Streamer = {
   displayName: string;
   url: string;
   avatar: string | null;
+  /** Channel banner (used as card background when offline) */
+  banner: string | null;
   status: StreamStatus;
   title: string | null;
   viewers: number;

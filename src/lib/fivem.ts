@@ -89,18 +89,18 @@ async function fromDirect(ip: string): Promise<ServerStatus> {
 
 /** Mock data used when neither CFX_CODE nor SERVER_IP is configured. */
 function mock(): ServerStatus {
-  const max = 128;
+  const max = 200;
   const minute = Math.floor(Date.now() / 30_000);
   const clients = 60 + ((minute * 37) % 55);
   return {
     online: true,
     clients,
     maxClients: max,
-    hostname: stripColorCodes("^1KAYAN ^7CFW ^3| ^7Roleplay"),
+    hostname: stripColorCodes("^3KAYAN ^7CFW ^3| ^7Serious Roleplay"),
     source: "mock",
     updatedAt: new Date().toISOString(),
-    connectUrl: "fivem://connect/cfx.re/join/demo00",
-    connectCommand: "connect cfx.re/join/demo00",
+    connectUrl: `fivem://connect/cfx.re/join/${siteConfig.defaultCfxCode}`,
+    connectCommand: `connect cfx.re/join/${siteConfig.defaultCfxCode}`,
   };
 }
 
@@ -108,7 +108,7 @@ export async function getServerStatus(): Promise<ServerStatus> {
   return cached("server-status", siteConfig.cacheTtl.server, async () => {
     const code = env.cfxCode;
     const ip = env.serverIp;
-    if (!code && !ip) return mock();
+    if (env.mock || (!code && !ip)) return mock();
     if (code) {
       try {
         return await fromCfx(code);

@@ -1,68 +1,118 @@
 @import "tailwindcss";
 
 /*
- * KAYAN CFW theme tokens — change the brand here.
- * base #050507 per brief; accent / surface values are the single place to tune
- * the site so it matches kayancfw.com exactly.
+ * KAYAN CFW theme tokens — taken from kayancfw.com
+ * (body #050507, gold accent #FFBB58, Tajawal/Cairo, glass pills, gold-edged cards).
  */
 @theme {
   --color-void: #050507;
-  --color-surface: #0b0b10;
-  --color-surface-2: #12121a;
+  --color-surface: #08080c;
+  --color-surface-2: #0a0b10;
   --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-  --color-ink: #f4f4f6;
-  --color-muted: #9a9aab;
-  --color-faint: #5d5d6e;
+  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-ink: #ffffff;
+  --color-muted: #8e8e93;
+  --color-faint: #5d5d66;
 
-  --color-accent: #8b5cf6;
-  --color-accent-strong: #7c3aed;
-  --color-accent-soft: rgb(139 92 246 / 0.14);
+  --color-gold: #ffbb58;
+  --color-gold-soft: #ffe3a8;
+  --color-gold-pale: #fff1d0;
+  --color-amber: #f59e0b;
   --color-live: #ef4444;
   --color-online: #22c55e;
   --color-kick: #53fc18;
 
-  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
-
-  --shadow-glow: 0 0 0 1px rgb(139 92 246 / 0.35), 0 8px 32px -8px rgb(139 92 246 / 0.55);
+  --font-sans: var(--font-tajawal), var(--font-cairo), system-ui, sans-serif;
+  --font-display: var(--font-chakra), var(--font-tajawal), sans-serif;
 }
 
 html {
   background: var(--color-void);
   color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 50% -10%, rgb(139 92 246 / 0.16), transparent 60%),
-    var(--color-void);
+  background: var(--color-void);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--color-gold);
+  color: #000;
 }
 
-/* Shared UI primitives */
-@utility card {
-  @apply rounded-2xl border border-line bg-surface/80 backdrop-blur-sm;
+/* ── Shared UI primitives (mirroring kayancfw.com) ─────────────────────── */
+
+/* Glass pill — nav bar, filter groups */
+@utility glass {
+  @apply border border-white/[0.08] bg-black/65 backdrop-blur-2xl;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.06);
 }
+/* Active pill inside a glass group */
+@utility glass-active {
+  @apply border border-white/25 bg-white/20 backdrop-blur-md;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+/* Gold-edged section card */
+@utility card-gold {
+  @apply rounded-[2rem] border border-gold/20 bg-surface-2;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 40px -20px rgba(255, 187, 88, 0.15);
+}
+/* Plain dark card (stats strip) */
+@utility card-dark {
+  @apply rounded-2xl border border-white/[0.14] bg-surface/90 backdrop-blur-md md:rounded-[1.75rem];
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* Buttons — rounded-full glass with gold text (primary) or white text (secondary) */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50;
+  @apply relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-bold whitespace-nowrap transition-all duration-300 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
-@utility btn-primary {
-  @apply btn bg-accent text-white hover:bg-accent-strong hover:shadow-glow;
+@utility btn-gold {
+  @apply btn border border-white/10 border-t-white/20 bg-white/[0.06] text-gold backdrop-blur-sm hover:scale-[1.02] hover:border-gold/50 hover:bg-white/[0.12];
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  &:hover {
+    box-shadow: 0 0 25px rgba(255, 187, 88, 0.2);
+  }
 }
-@utility btn-ghost {
-  @apply btn border border-line-strong bg-white/[0.03] text-ink hover:border-accent/60 hover:bg-accent-soft;
+@utility btn-solid {
+  @apply btn bg-gold text-black hover:scale-[1.02] hover:bg-gold-soft;
+  box-shadow: 0 8px 30px -6px rgba(255, 187, 88, 0.55);
 }
-@utility btn-muted {
-  @apply btn border border-line bg-surface-2 text-muted hover:border-line-strong hover:text-ink;
+@utility btn-dark {
+  @apply btn border border-white/[0.08] bg-[#1a1b22] text-white hover:border-white/20 hover:bg-[#23242c];
 }
+
+/* Small chips on creator cards (Kick Live / Bio style) */
+@utility chip {
+  @apply inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-extrabold transition-all;
+}
+@utility chip-gold {
+  @apply chip border-gold/30 bg-gold/15 text-gold hover:bg-gold hover:text-black;
+  box-shadow: 0 2px 12px rgba(255, 187, 88, 0.18);
+}
+@utility chip-muted {
+  @apply chip border-white/10 bg-white/[0.05] text-neutral-300 hover:border-white/25 hover:text-white;
+}
+
 @utility container-x {
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+/* Gold gradient text used on headline accents */
+@utility text-gold-gradient {
+  background: linear-gradient(180deg, #ffd27f 0%, #ffbb58 45%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Huge outlined wordmark in the footer */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
 }
 
 @media (prefers-reduced-motion: reduce) {

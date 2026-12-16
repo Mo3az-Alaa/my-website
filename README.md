@@ -25,7 +25,7 @@ Production check:
 npm run build && npm start
 ```
 
-> **No keys yet?** The site runs on **mock data** automatically: server status is mocked when both `CFX_CODE` and `SERVER_IP` are empty, and streamers are mocked when `KICK_CLIENT_SECRET` is empty. A small "Demo data" note is shown on the page.
+> **Defaults:** server status uses the official KAYAN code `z5ozl5` (from `src/config/site.ts`) when `CFX_CODE` is empty. Streamers fall back to demo data when `KICK_CLIENT_SECRET` is empty. Set `MOCK_DATA=1` to preview both pages with demo data offline.
 
 ## 2. Environment variables
 
@@ -33,8 +33,9 @@ npm run build && npm start
 | --- | --- | --- |
 | `KICK_CLIENT_ID` | for Kick | Kick app client ID (`01MA05TT78J4K72QMM7Q44JZB3`). |
 | `KICK_CLIENT_SECRET` | for Kick | Kick app client secret. **Server-only** — never prefix with `NEXT_PUBLIC_`. |
-| `CFX_CODE` | recommended | The cfx.re join code (the part after `cfx.re/join/`). A full `cfx.re/join/xxxx` link also works. |
+| `CFX_CODE` | optional | The cfx.re join code (the part after `cfx.re/join/`). Defaults to `z5ozl5`. A full `cfx.re/join/xxxx` link also works. |
 | `SERVER_IP` | optional | `IP:PORT` fallback (e.g. `1.2.3.4:30120`). Used when `CFX_CODE` is empty, or if the cfx.re lookup fails. |
+| `MOCK_DATA` | optional | `1` = demo data on both pages (local preview). |
 | `NEXT_PUBLIC_SITE_URL` | optional | Public URL for Open Graph images (defaults to `https://kayancfw.com`). |
 
 Secrets live in `.env.local` (git-ignored). `.env.example` is the committed template.
@@ -49,7 +50,7 @@ Edit **`data/streamers.json`**:
 ]
 ```
 
-- `slug` is the Kick channel name from `https://kick.com/<slug>` (case-insensitive, duplicates are ignored).
+- `slug` is the Kick channel name from `https://kick.com/<slug>` (case-insensitive; `_` and `-` are treated the same, duplicates are ignored). The list ships with the 16 creators shown on kayancfw.com/creators.
 - `displayName` is optional; if omitted, the Kick username is used.
 - Redeploy (or restart `npm run dev`) after editing — the file is bundled at build time.
 
@@ -79,9 +80,11 @@ All external calls are made **server-side** in API routes; the browser only ever
 
 ## 6. Customising the look
 
-- **Colours:** the `@theme` block in `src/app/globals.css` (`--color-void` = `#050507` base, `--color-accent`, surfaces, borders).
-- **Font:** `Cairo` (Arabic + Latin) in `src/app/layout.tsx`.
-- **Logo:** replace `public/logo.png` (square PNG with transparency recommended). The logo currently in place is a placeholder.
+The design mirrors kayancfw.com: `#050507` base, gold `#FFBB58` accent, Tajawal/Cairo fonts, glass-pill navbar, gold-edged cards and the outlined-wordmark footer.
+
+- **Colours:** the `@theme` block in `src/app/globals.css` (`--color-void`, `--color-gold`, surfaces, borders) plus the shared `glass`, `card-gold`, `btn-gold`, `btn-dark`, `chip-*` utilities.
+- **Fonts:** Tajawal + Cairo (+ Chakra Petch for Latin display text) in `src/app/layout.tsx`.
+- **Images:** `public/logo.png`, `logo.webp`, `hero.webp`, `banner.webp` and `icon-*.webp` are the official KAYAN assets from kayancfw.com.
 - **Links (Rules, Whitelist, socials):** `src/config/site.ts`. Social links show in the footer only when they are filled in.
 - **Text and translations:** `src/i18n/dict.ts`.
 
